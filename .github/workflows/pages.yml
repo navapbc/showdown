@@ -1,0 +1,43 @@
+name: Publish the deck to Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "assets/cards/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+# Pages serves whatever the last successful run uploaded, so let a run finish
+# rather than cancelling it partway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Setup repo
+        uses: actions/checkout@v7
+
+      - name: Upload the card art as the whole site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: assets/cards
+
+      - name: Deploy to Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
